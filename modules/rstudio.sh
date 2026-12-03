@@ -41,7 +41,7 @@ fi
 
 # The r2u repo provides deb packages for CRAN packages. Replaces c2d4u4
 sudo apt update -qq
-sudo apt install --yes --no-install-recommends wget ca-certificates gnupg
+sudo apt install --yes --no-install-recommends ca-certificates gnupg
 wget -q -O- https://eddelbuettel.github.io/r2u/assets/dirk_eddelbuettel_key.asc \
     | sudo tee -a /etc/apt/trusted.gpg.d/cranapt_key.asc
 
@@ -51,10 +51,13 @@ echo "deb [arch=amd64] https://cloud.r-project.org/bin/linux/ubuntu jammy-cran40
 sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 67C2D66C4B1D4339 51716619E084DAB9
 sudo apt update -qq
 
-echo "Package: *" | sudo tee /etc/apt/preferences.d/99cranapt
-echo "Pin: release o=CRAN-Apt Project" | sudo tee -a /etc/apt/preferences.d/99cranapt
-echo "Pin: release l=CRAN-Apt Packages" | sudo tee -a /etc/apt/preferences.d/99cranapt
-echo "Pin-Priority: 700"  | sudo tee -a /etc/apt/preferences.d/99cranapt
+# write apt preferences for CRAN to file
+sudo tee /etc/apt/preferences.d/99cranapt <<EOF
+Package: *
+Pin: release o=CRAN-Apt Project
+Pin: release l=CRAN-Apt Packages
+Pin-Priority: 700
+EOF
 
 sudo apt install --yes --no-install-recommends python3-{dbus,gi,apt} make
 sudo apt update
